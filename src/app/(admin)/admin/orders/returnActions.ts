@@ -10,6 +10,25 @@ import {
   type ReturnInfo,
   type ReturnResult,
 } from '@/lib/returns';
+import type { Json } from '@/lib/database.types';
+
+function parseReturnResult(value: Json): ReturnResult {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error('The database returned an invalid order return result');
+  }
+
+  const { orderNumber, refundPesewas, creditAppliedPesewas, cashRefundPesewas } = value;
+  if (
+    typeof orderNumber !== 'string' ||
+    typeof refundPesewas !== 'number' ||
+    typeof creditAppliedPesewas !== 'number' ||
+    typeof cashRefundPesewas !== 'number'
+  ) {
+    throw new Error('The database returned an invalid order return result');
+  }
+
+  return { orderNumber, refundPesewas, creditAppliedPesewas, cashRefundPesewas };
+}
 
 async function assertStaffOrAdmin() {
   const supabase = await createClient();
@@ -117,7 +136,7 @@ export async function processReturn(
   if (cleaned.length === 0) throw new Error('Choose at least one book to return');
 
   // The database re-checks everything (status, 7 days, quantities, refund amount).
-  const { data, error } = await (supabase.rpc as any)('process_order_return', {
+  const { data, error } = await supabase.rpc('process_order_return', {
     p_order_id: orderId,
     p_items: cleaned,
     p_notes: notes.trim() || undefined,
@@ -129,5 +148,5 @@ export async function processReturn(
   revalidatePath('/admin/dashboard');
   revalidatePath('/admin/activity');
 
-  return data as unknown as ReturnResult;
+  return parseReturnResult(data);
 }

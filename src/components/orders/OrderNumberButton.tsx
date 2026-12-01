@@ -37,7 +37,6 @@ export default function OrderNumberButton({
     if (!open) return;
 
     let cancelled = false;
-    setError(null);
     getOrderDetails(orderId)
       .then((result) => {
         if (!cancelled) setDetails(result);
@@ -61,7 +60,11 @@ export default function OrderNumberButton({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setError(null);
+          setDetails(null);
+          setOpen(true);
+        }}
         title="See the books in this order"
         className={className ?? 'text-left font-medium text-ink hover:text-brand-green hover:underline'}
       >

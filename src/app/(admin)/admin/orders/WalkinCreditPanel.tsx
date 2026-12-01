@@ -10,7 +10,7 @@ export default async function WalkinCreditPanel() {
   const { data: rows, error } = await supabase
     .from('orders')
     .select(
-      'id, order_number, contact_name, contact_phone, total_pesewas, created_at, payment_method, payment_status, cheque_number, customer_notified_at'
+      'id, order_number, contact_name, contact_phone, total_pesewas, credit_returned_pesewas, created_at, payment_method, payment_status, cheque_number, customer_notified_at'
     )
     .eq('order_type', 'counter_pos')
     .is('user_id', null)
@@ -24,9 +24,7 @@ export default async function WalkinCreditPanel() {
     if (!phone) continue;
 
     // What is still owed on this order after any returns taken off the debt.
-    // `credit_returned_pesewas` is not available on the `orders` table in this schema,
-    // so fall back to the raw total when that field is absent.
-    const returnedCredit = Number((row as any).credit_returned_pesewas ?? 0);
+    const returnedCredit = row.credit_returned_pesewas;
     const owed = row.total_pesewas - returnedCredit;
     if (row.payment_status === 'credit_approved' && owed <= 0) continue;
 

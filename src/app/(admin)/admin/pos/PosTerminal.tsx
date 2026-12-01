@@ -103,11 +103,12 @@ export default function PosTerminal({
   }, [router]);
 
   useEffect(() => {
-    void runSync();
+    const initialSync = window.setTimeout(() => void runSync(), 0);
     const onOnline = () => void runSync();
     window.addEventListener('online', onOnline);
     const timer = setInterval(() => void runSync(), 30_000);
     return () => {
+      window.clearTimeout(initialSync);
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
@@ -115,7 +116,7 @@ export default function PosTerminal({
 
   // ---- catalogue: save a copy for offline use, or read the saved copy when offline ----
   useEffect(() => {
-    setSnapshotAt(new Date().toISOString());
+    const snapshotTimer = window.setTimeout(() => setSnapshotAt(new Date().toISOString()), 0);
     if (navigator.onLine) {
       cacheBooks(books).catch((e) => console.error('[offline] could not save the catalogue', e));
     } else {
@@ -125,6 +126,7 @@ export default function PosTerminal({
         })
         .catch((e) => console.error('[offline] could not read the saved catalogue', e));
     }
+    return () => window.clearTimeout(snapshotTimer);
   }, [books]);
 
   // ---- service worker: lets this page open again with no internet ----
@@ -225,7 +227,7 @@ export default function PosTerminal({
     try {
       const row = await queueSale({
         clientUuid: crypto.randomUUID(),
-        orderNumber: `TB-POS-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`,
+        orderNumber: `TB-POS-${new Date().getTime().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`,
         soldAt: new Date().toISOString(),
         items: cart.map((l) => ({
           bookId: l.bookId,

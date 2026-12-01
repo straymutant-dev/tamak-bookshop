@@ -25,7 +25,7 @@ export default function BookSearchBox({
   const [value, setValue] = useState(defaultValue);
   const [results, setResults] = useState<BookPreview[]>([]);
   const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(defaultValue.trim().length >= 2);
   const [active, setActive] = useState(-1);
 
   const query = value.trim();
@@ -34,13 +34,8 @@ export default function BookSearchBox({
 
   // Look up matches shortly after the shopper stops typing.
   useEffect(() => {
-    if (!canSearch) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
     const id = ++requestId.current;
-    setLoading(true);
+    if (!canSearch) return;
     const timer = setTimeout(async () => {
       try {
         const rows = await searchBooksPreview(query);
@@ -115,7 +110,15 @@ export default function BookSearchBox({
           autoComplete="off"
           value={value}
           onChange={(e) => {
-            setValue(e.target.value);
+            const nextValue = e.target.value;
+            setValue(nextValue);
+            if (nextValue.trim().length < 2) {
+              setResults([]);
+              setLoading(false);
+              setActive(-1);
+            } else {
+              setLoading(true);
+            }
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}

@@ -33,7 +33,7 @@ useEffect(() => {
   params.delete('toast');
   const query = params.toString();
   router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-}, [searchParams, router, pathname]);
+}, [searchParams, router, pathname, showToast]);
 
   return null;
 }

@@ -520,6 +520,7 @@ export type Database = {
           cheque_number: string | null;
           cheque_received_at: string | null;
           customer_notified_at: string | null;
+          credit_returned_pesewas: number;
           client_operation_id: string | null;
           contact_name: string | null;
           contact_email: string | null;
@@ -549,6 +550,7 @@ export type Database = {
           cheque_number?: string | null;
           cheque_received_at?: string | null;
           customer_notified_at?: string | null;
+          credit_returned_pesewas?: number;
           client_operation_id?: string | null;
           contact_name?: string | null;
           contact_email?: string | null;
@@ -578,6 +580,7 @@ export type Database = {
           cheque_number?: string | null;
           cheque_received_at?: string | null;
           customer_notified_at?: string | null;
+          credit_returned_pesewas?: number;
           client_operation_id?: string | null;
           contact_name?: string | null;
           contact_email?: string | null;
@@ -717,6 +720,10 @@ export type Database = {
       };
       record_failed_login: {
         Args: { p_identifier: string };
+        Returns: Json;
+      };
+      process_order_return: {
+        Args: { p_order_id: string; p_items: Json; p_notes?: string | null };
         Returns: Json;
       };
       approve_vendor_credit_order: {

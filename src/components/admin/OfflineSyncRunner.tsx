@@ -31,11 +31,12 @@ export default function OfflineSyncRunner() {
 
   useEffect(() => {
     if (onCounterPage) return;
-    void send();
+    const initialSync = window.setTimeout(() => void send(), 0);
     const onOnline = () => void send();
     window.addEventListener('online', onOnline);
     const timer = setInterval(() => void send(), 30_000);
     return () => {
+      window.clearTimeout(initialSync);
       window.removeEventListener('online', onOnline);
       clearInterval(timer);
     };
