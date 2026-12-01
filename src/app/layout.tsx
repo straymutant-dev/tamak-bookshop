@@ -23,7 +23,7 @@ const fraunces = Fraunces({
   axes: ["opsz"],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tamakbookshop.vercel.app";
 const siteTitle = "Tamak Bookshop — books in Kasoa, Ghana";
 const siteDescription =
   "Books for every class level, from KG to SHS. Order online, pay by mobile money or bank transfer, and pick up in Kasoa. Wholesale accounts for schools and vendors.";
